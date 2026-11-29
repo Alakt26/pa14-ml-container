@@ -36,9 +36,12 @@ def plot_scores(report):
     names = ["accuracy", "precision", "recall", "f1", "cv accuracy"]
     values = [m["accuracy"], m["precision_macro"], m["recall_macro"], m["f1_macro"], m["cv_accuracy_mean"]]
     fig, ax = plt.subplots(figsize=(6, 3.6))
-    bars = ax.bar(names, values, color=["#4C72B0"] * 4 + ["#DD8452"])
+    ax.bar(names, values, color=["#4C72B0"] * 4 + ["#DD8452"])
     ax.errorbar(4, m["cv_accuracy_mean"], yerr=m["cv_accuracy_std"], color="black", capsize=6)
-    ax.bar_label(bars, fmt="%.3f", padding=3)
+    # подпись над усом, чтобы не налезала
+    tops = values[:4] + [m["cv_accuracy_mean"] + m["cv_accuracy_std"]]
+    for i, (v, top) in enumerate(zip(values, tops, strict=True)):
+        ax.text(i, top + 0.02, f"{v:.3f}", ha="center")
     ax.set_ylim(0, 1.1)
     ax.set_ylabel("значение метрики")
     ax.set_title("Метрики логистической регрессии")
