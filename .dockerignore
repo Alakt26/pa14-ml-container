@@ -15,3 +15,7 @@ Makefile
 README.md
 pyproject.toml
 requirements-dev.txt
+**/.DS_Store
+.env
+htmlcov
+coverage.xml

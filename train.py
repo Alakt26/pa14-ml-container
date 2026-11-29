@@ -22,6 +22,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 TARGET = "target"
+CV_FOLDS = 5
 LINE = "=" * 60
 
 
@@ -55,12 +56,13 @@ def load_data(path):
     if TARGET not in df.columns:
         raise ValueError(f"в {path.name} нет колонки '{TARGET}', есть только: {', '.join(df.columns)}")
 
-    # пустые строки логрегрессия не переварит, просто выкидываем
-    df = df.dropna()
-    X = df.drop(columns=[TARGET]).select_dtypes("number")
-    if X.empty:
+    features = df.drop(columns=[TARGET]).select_dtypes("number").columns.tolist()
+    if not features:
         raise ValueError("не осталось ни одного числового признака")
-    return X, df[TARGET]
+    # пустые значения логрегрессия не переварит, выкидываем такие строки
+    # (смотрим только на признаки и target, текстовые колонки всё равно не берём)
+    df = df.dropna(subset=[*features, TARGET])
+    return df[features], df[TARGET]
 
 
 def build_model(random_state=42):
@@ -78,16 +80,17 @@ def evaluate(model, X_test, y_test):
     labels = list(model.classes_)
     return {
         "accuracy": accuracy_score(y_test, y_pred),
-        "precision_macro": precision_score(y_test, y_pred, average="macro", zero_division=0),
-        "recall_macro": recall_score(y_test, y_pred, average="macro", zero_division=0),
-        "f1_macro": f1_score(y_test, y_pred, average="macro", zero_division=0),
+        # labels везде одинаковые, чтобы macro считалось по тем же классам, что и матрица
+        "precision_macro": precision_score(y_test, y_pred, labels=labels, average="macro", zero_division=0),
+        "recall_macro": recall_score(y_test, y_pred, labels=labels, average="macro", zero_division=0),
+        "f1_macro": f1_score(y_test, y_pred, labels=labels, average="macro", zero_division=0),
         "labels": [str(x) for x in labels],
         "confusion_matrix": confusion_matrix(y_test, y_pred, labels=labels).tolist(),
         "classification_report": classification_report(
-            y_test, y_pred, output_dict=True, zero_division=0
+            y_test, y_pred, labels=labels, output_dict=True, zero_division=0
         ),
         "classification_report_text": classification_report(
-            y_test, y_pred, digits=3, zero_division=0
+            y_test, y_pred, labels=labels, digits=3, zero_division=0
         ),
     }
 
@@ -101,7 +104,7 @@ def run(cfg):
 
     model = build_model(cfg.random_state)
     # тест маленький, поэтому дополнительно смотрим кросс-валидацию на train
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=cfg.random_state)
+    cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=cfg.random_state)
     cv_scores = cross_val_score(build_model(cfg.random_state), X_train, y_train, cv=cv)
 
     model.fit(X_train, y_train)
@@ -163,7 +166,7 @@ def format_summary(report, report_text):
         f"классы: {', '.join(ds['classes'])}",
         f"train/test:  {params['train_rows']} / {params['test_rows']} "
         f"(test_size={params['test_size']}, random_state={params['random_state']})",
-        f"cv accuracy: {m['cv_accuracy_mean']:.4f} ± {m['cv_accuracy_std']:.4f} (5 фолдов на train)",
+        f"cv accuracy: {m['cv_accuracy_mean']:.4f} ± {m['cv_accuracy_std']:.4f} ({CV_FOLDS} фолдов на train)",
         "",
         "метрики на тесте (precision/recall/f1 - macro):",
         f"  accuracy   {m['accuracy']:.4f}",
@@ -189,7 +192,15 @@ def main(env=None):
         return 1
 
     print(format_summary(report, report_text))
-    model_path, metrics_path = save_artifacts(model, report, cfg.out_dir)
+    try:
+        model_path, metrics_path = save_artifacts(model, report, cfg.out_dir)
+    except OSError as e:
+        print(
+            f"ошибка: не получилось записать в {cfg.out_dir} ({e}). "
+            "проверь монтирование out или запусти с --user $(id -u):$(id -g)",
+            file=sys.stderr,
+        )
+        return 1
     print()
     print(f"модель сохранена:  {model_path}")
     print(f"метрики сохранены: {metrics_path}")
