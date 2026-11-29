@@ -18,9 +18,11 @@ def plot_confusion(report):
     im = ax.imshow(cm, cmap="Blues")
     ax.set_xticks(range(len(labels)), labels)
     ax.set_yticks(range(len(labels)), labels)
+    # на тёмных клетках цифры белым, иначе не видно
+    vmax = max(map(max, cm))
     for i, row in enumerate(cm):
         for j, v in enumerate(row):
-            ax.text(j, i, v, ha="center", va="center", color="white" if v > max(map(max, cm)) / 2 else "black")
+            ax.text(j, i, v, ha="center", va="center", color="white" if v > vmax / 2 else "black")
     ax.set_xlabel("прогноз модели")
     ax.set_ylabel("истинный класс")
     ax.set_title("Confusion matrix на тесте")

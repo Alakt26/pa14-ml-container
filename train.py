@@ -2,7 +2,7 @@ import json
 import os
 import sys
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
@@ -132,7 +132,7 @@ def run(cfg):
         "confusion_matrix": {"labels": scores["labels"], "matrix": scores["confusion_matrix"]},
         "classification_report": scores["classification_report"],
         "sklearn_version": sklearn.__version__,
-        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     return model, report, scores["classification_report_text"]
 
