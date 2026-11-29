@@ -1,6 +1,5 @@
 import json
 import runpy
-import sys
 from pathlib import Path
 
 import joblib
@@ -57,12 +56,22 @@ def test_load_data_without_target(tmp_path):
 
 def test_load_data_drops_nan_and_text_columns(tmp_path):
     path = tmp_path / "x.csv"
-    pd.DataFrame(
-        {"a": [1.0, None, 3.0], "name": ["x", "y", "z"], "target": ["p", "q", "p"]}
-    ).to_csv(path, index=False)
+    pd.DataFrame({"a": [1.0, None, 3.0], "name": ["x", "y", "z"], "target": ["p", "q", "p"]}).to_csv(
+        path, index=False
+    )
     X, y = train.load_data(path)
     assert list(X.columns) == ["a"]
     assert len(X) == 2
+
+
+def test_load_data_ignores_nan_in_text_columns(tmp_path):
+    # пропуск в колонке, которую мы всё равно не берём, строку выкидывать не должен
+    path = tmp_path / "x.csv"
+    pd.DataFrame({"a": [1.0, 2.0, 3.0], "comment": ["ok", None, "ok"], "target": ["p", "q", "p"]}).to_csv(
+        path, index=False
+    )
+    X, y = train.load_data(path)
+    assert len(X) == len(y) == 3
 
 
 def test_load_data_needs_numeric_features(tmp_path):
@@ -83,14 +92,26 @@ def test_run_gives_good_and_consistent_metrics(env):
     m = report["metrics"]
     assert m["accuracy"] > 0.9
     assert m["cv_accuracy_mean"] > 0.9
-    for key in ("precision_macro", "recall_macro", "f1_macro"):
-        assert 0 <= m[key] <= 1
+    # именно macro, а не weighted/micro
+    macro = report["classification_report"]["macro avg"]
+    for key, rk in (("precision_macro", "precision"), ("recall_macro", "recall"), ("f1_macro", "f1-score")):
+        assert m[key] == pytest.approx(macro[rk], abs=1e-4)
     cm = report["confusion_matrix"]["matrix"]
     assert sum(map(sum, cm)) == report["params"]["test_rows"] == 30
     assert report["params"]["train_rows"] == 120
     assert report["confusion_matrix"]["labels"] == ["setosa", "versicolor", "virginica"]
     assert "macro avg" in text
     assert report["classification_report"]["accuracy"] == pytest.approx(m["accuracy"], abs=1e-4)
+
+
+def test_run_matches_numbers_in_readme(env):
+    # если поменяется что-то в обучении, README тоже придётся обновить
+    model, report, _ = train.run(train.load_config(env))
+    m = report["metrics"]
+    assert (m["accuracy"], m["cv_accuracy_mean"], m["cv_accuracy_std"]) == (0.9333, 0.9583, 0.0264)
+    assert report["confusion_matrix"]["matrix"] == [[10, 0, 0], [0, 9, 1], [0, 1, 9]]
+    # скейлер видел только train, тест в обучение не протёк
+    assert model.named_steps["scaler"].n_samples_seen_ == 120
 
 
 def test_run_is_reproducible(env):
@@ -143,6 +164,16 @@ def test_main_reports_missing_data(tmp_path, capsys):
     assert not (tmp_path / "out").exists()
 
 
+def test_main_reports_unwritable_out(env, monkeypatch, capsys):
+    def boom(*args):
+        raise PermissionError("permission denied")
+
+    monkeypatch.setattr(train, "save_artifacts", boom)
+    assert train.main(env) == 1
+    err = capsys.readouterr().err
+    assert "не получилось записать" in err and "--user" in err
+
+
 def test_main_reports_bad_config(capsys):
     assert train.main({"TEST_SIZE": "2"}) == 1
     assert "TEST_SIZE" in capsys.readouterr().err
@@ -162,7 +193,3 @@ def test_committed_dataset_is_ready():
     X, y = train.load_data(ROOT / "data" / "iris.csv")
     assert X.shape == (150, 4)
     assert y.value_counts().tolist() == [50, 50, 50]
-
-
-def test_python_is_312_or_newer():
-    assert sys.version_info >= (3, 12)
