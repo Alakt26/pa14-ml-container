@@ -208,4 +208,6 @@ pa14-ml-container/
 
 ## Видеопрезентация
 
-<!-- VIDEO -->
+[![Видеопрезентация: нажмите, чтобы открыть плеер](docs/presentation_cover.jpg)](https://romaxa55.github.io/pa14-ml-container/)
+
+Две с половиной минуты с озвучкой: что требовалось, как устроен контейнер, результаты и проверки. Плеер с субтитрами открывается по картинке. Если GitHub Pages недоступен, файл лежит здесь: [docs/presentation.mp4](docs/presentation.mp4), субтитры: [docs/presentation.vtt](docs/presentation.vtt).

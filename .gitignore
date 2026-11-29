@@ -12,3 +12,4 @@ htmlcov/
 # артефакты обучения не коммитим, папку оставляем
 out/*
 !out/.gitkeep
+docs/presentation_preview.mp4
