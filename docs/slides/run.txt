@@ -1,0 +1,17 @@
+$ docker build -t ml-trainer .
+$ docker run --rm \
+    -v "$(pwd)/data:/app/data:ro" \
+    -v "$(pwd)/out:/app/out" ml-trainer
+
+ Логистическая регрессия на iris.csv
+данные:      строк 150, признаков 4
+train/test:  120 / 30
+cv accuracy: 0.9583 ± 0.0264
+
+  accuracy   0.9333
+  precision  0.9333
+  recall     0.9333
+  f1         0.9333
+
+модель сохранена:  /app/out/model.joblib
+метрики сохранены: /app/out/metrics.json
