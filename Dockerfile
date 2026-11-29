@@ -1,7 +1,5 @@
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.source="https://github.com/Romaxa55/pa14-ml-container"
-
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \

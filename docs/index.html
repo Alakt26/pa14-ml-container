@@ -16,12 +16,22 @@
 <body>
 <main>
   <h1>Промежуточная работа №14</h1>
-  <p>Видеопрезентация работы. Код, ноутбуки и описание — в <a href="https://github.com/Romaxa55/pa14-ml-container">репозитории на GitHub</a>.</p>
+  <p>Видеопрезентация работы. Код, тесты и описание лежат в <a id="repo" href="https://github.com/">репозитории на GitHub</a>.</p>
   <video controls preload="metadata" poster="presentation_cover.jpg">
     <source src="presentation.mp4" type="video/mp4">
     <track kind="captions" src="presentation.vtt" srclang="ru" label="Русские субтитры">
-    Браузер не поддерживает видео — <a href="presentation.mp4">скачать mp4</a>.
+    Браузер не поддерживает видео, <a href="presentation.mp4">скачать mp4</a>.
   </video>
 </main>
+<script>
+  // адрес страницы вида <логин>.github.io/<репо>/, из него и собираем ссылку на репозиторий
+  {
+    const owner = location.hostname.split(".")[0];
+    const repoName = location.pathname.split("/")[1];
+    if (location.hostname.endsWith(".github.io") && repoName) {
+      document.getElementById("repo").href = `https://github.com/${owner}/${repoName}`;
+    }
+  }
+</script>
 </body>
 </html>

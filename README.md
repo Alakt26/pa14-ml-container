@@ -1,12 +1,10 @@
 # ML-контейнер: логистическая регрессия на Iris
 
-[![CI](https://github.com/Romaxa55/pa14-ml-container/actions/workflows/ci.yml/badge.svg)](https://github.com/Romaxa55/pa14-ml-container/actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
 Промежуточная работа №14 курса «Инженер-архитектор в сфере искусственного интеллекта» (Университет Иннополис).
 
 По заданию нужен Docker-образ, который берёт подготовленный CSV из папки `data/`, обучает классическую модель (у меня это логистическая регрессия), печатает метрики и складывает модель с метриками в `out/`. Папки `data` и `out` подключаются к контейнеру отдельно, так что `train.py` внутри образа они не трогают.
-
-Репозиторий: https://github.com/Romaxa55/pa14-ml-container
 
 ## Как это устроено
 
@@ -103,8 +101,9 @@ Setosa модель отделяет без единой ошибки. Обе о
 
 Нужен Docker (Docker Desktop, colima или обычный Docker на Linux).
 
+Склонировать репозиторий (адрес на кнопке Code) и дальше:
+
 ```bash
-git clone https://github.com/Romaxa55/pa14-ml-container.git
 cd pa14-ml-container
 
 # собрать образ
@@ -208,6 +207,6 @@ pa14-ml-container/
 
 ## Видеопрезентация
 
-[![Видеопрезентация: нажмите, чтобы открыть плеер](docs/presentation_cover.jpg)](https://romaxa55.github.io/pa14-ml-container/)
+[![Видеопрезентация: нажмите, чтобы открыть видео](docs/presentation_cover.jpg)](docs/presentation.mp4)
 
-Две с половиной минуты с озвучкой: что требовалось, как устроен контейнер, результаты и проверки. Плеер с субтитрами открывается по картинке. Если GitHub Pages недоступен, файл лежит здесь: [docs/presentation.mp4](docs/presentation.mp4), субтитры: [docs/presentation.vtt](docs/presentation.vtt).
+Две с половиной минуты с озвучкой: что требовалось, как устроен контейнер, результаты и проверки. Файл: [docs/presentation.mp4](docs/presentation.mp4), субтитры: [docs/presentation.vtt](docs/presentation.vtt). Страница с плеером и субтитрами лежит в `docs/index.html`, её публикует GitHub Pages из папки `docs`, адрес виден в блоке About справа.
