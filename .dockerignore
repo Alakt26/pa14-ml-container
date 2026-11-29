@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+out
+tests
+docs
+figures
+scripts
+Makefile
+README.md
+pyproject.toml
+requirements-dev.txt

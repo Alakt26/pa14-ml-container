@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+.DS_Store
+.ipynb_checkpoints/
+
+# артефакты обучения не коммитим, папку оставляем
+out/*
+!out/.gitkeep

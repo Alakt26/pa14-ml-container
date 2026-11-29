@@ -1,0 +1,26 @@
+[project]
+name = "pa14-ml-container"
+version = "1.0.0"
+description = "Логистическая регрессия в Docker: обучение на CSV из data/, артефакты в out/"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --cov --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
