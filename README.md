@@ -210,3 +210,4 @@ pa14-ml-container/
 [![Видеопрезентация: нажмите, чтобы открыть видео](docs/presentation_cover.jpg)](docs/presentation.mp4)
 
 Две с половиной минуты с озвучкой: что требовалось, как устроен контейнер, результаты и проверки. Файл: [docs/presentation.mp4](docs/presentation.mp4), субтитры: [docs/presentation.vtt](docs/presentation.vtt). Страница с плеером и субтитрами лежит в `docs/index.html`, её публикует GitHub Pages из папки `docs`, адрес виден в блоке About справа.
+
